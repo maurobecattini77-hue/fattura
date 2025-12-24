@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fattura Arte Bianca Style</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel per interpretare JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Regole globali */
+        body {
+            font-family: 'Cabin', sans-serif;
+            background-color: #f4f6f7;
+            color: #2e2e2e;
+        }
+
+        h1, h2, h3, .font-title {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .font-cabin {
+            font-family: 'Cabin', sans-serif;
+        }
+
+        @media print {
+            body { 
+                background-color: white; 
+                -webkit-print-color-adjust: exact; 
+                print-color-adjust: exact;
+            }
+            .card-container { 
+                border: 2px solid #34495e !important; 
+                box-shadow: none !important; 
+                margin: 0;
+                width: 100%;
+                max-width: none;
+            }
+            @page { margin: 1cm; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const FatturaEditor = () => {
+            // Dati statici
+            const [datiVenditore] = useState({
+                nome: "Agricola Martini spa",
+                capitale: "200.000",
+                indirizzo: "Piazza Augusto n. 43",
+                citta: "37012 Verona",
+                telefono: "0452241752",
+                fax: "0452241520",
+                piva: "01050600234"
+            });
+
+            const [datiAcquirente] = useState({
+                nome: "Ristorante il Faggio di Giuliana Rosati",
+                indirizzo: "Viale Giolitti n. 52",
+                citta: "46012 Mantova",
+                piva: "05040190204"
+            });
+
+            const [fattura] = useState({
+                numero: "870",
+                data: "12/03/2025"
+            });
+
+            const [condizioni] = useState({
+                imballaggio: "a rendere",
+                consegna: "immediata franco partenza",
+                trasporto: "ns automezzo",
+                pagamento: "a 60 giorni con bonifico bancario"
+            });
+
+            const [prodotti] = useState([
+                {
+                id: 1,
+                quantita: "200",
+                descrizione: "Litri di olio extravergine di oliva",
+                prezzoUnitario: "8,50",
+                aliquota: "4%",
+                importo: "1.700,00"
+                },
+                {
+                id: 2,
+                quantita: "200",
+                descrizione: "Litri di olio di oliva",
+                prezzoUnitario: "5,50",
+                aliquota: "4%",
+                importo: "1.100,00"
+                }
+            ]);
+
+            const [calcoli] = useState({
+                totaleMerci: "2.800,00",
+                scontoPerc: "2",
+                scontoImporto: "56,00",
+                importeScontato: "2.744,00",
+                trasportoNonDoc: "40,00",
+                baseImponibile: "2.784,00",
+                iva: "111,36",
+                totale: "2.895,36",
+                cauzioneImballaggio: "100,00",
+                interessiGiorni: "60",
+                interessiTasso: "4",
+                interessiImporto: "19,70",
+                totaleFattura: "3.015,06"
+            });
+
+            return (
+                <div className="min-h-screen p-6 flex flex-col items-center">
+                    <div className="w-full max-w-5xl">
+                        
+                        {/* Fattura Card */}
+                        <div className="bg-white border-2 border-[#34495e] rounded-xl overflow-hidden shadow-none card-container">
+                        
+                            {/* Header */}
+                            <div className="px-8 py-5 border-b-2 border-[#34495e]" style={{ backgroundColor: '#eef4f9' }}>
+                                <div className="flex justify-between items-center">
+                                    <h1 className="text-3xl font-bold text-[#34495e] font-title tracking-wide">FATTURA N. {fattura.numero}</h1>
+                                    <div className="text-right">
+                                        <span className="text-[#756f63] text-sm uppercase tracking-wider font-semibold mr-2 font-cabin">Data Documento</span>
+                                        <span className="text-xl font-bold text-[#2e2e2e] font-cabin">{fattura.data}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Intestazione fattura */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 p-8 border-b-2 border-[#34495e]">
+                                {/* Venditore */}
+                                <div>
+                                    <h2 className="text-2xl font-bold text-[#34495e] mb-3 font-title border-l-4 border-[#c0392b] pl-3">
+                                        {datiVenditore.nome}
+                                    </h2>
+                                    <div className="text-base space-y-1 pl-4 text-[#2e2e2e] font-cabin">
+                                        <p className="font-medium text-[#756f63]">
+                                        {`Capitale sociale € ${datiVenditore.capitale} i.v.`}
+                                        </p>
+                                        <p>{datiVenditore.indirizzo}</p>
+                                        <p>{datiVenditore.citta}</p>
+                                        <div className="flex gap-4 mt-2">
+                                            <p>Tel. {datiVenditore.telefono}</p>
+                                            <p>Fax {datiVenditore.fax}</p>
+                                        </div>
+                                        <p className="font-semibold mt-2 text-[#34495e]">P. IVA {datiVenditore.piva}</p>
+                                    </div>
+                                </div>
+
+                                {/* Acquirente */}
+                                <div className="p-6 rounded-xl border border-[#aed6f1] bg-[#fbfdff]">
+                                    <h3 className="font-bold text-[#756f63] mb-2 uppercase text-sm tracking-wide font-cabin">Spettabile Cliente</h3>
+                                    <p className="font-bold text-xl text-[#2e2e2e] mb-2 font-title">{datiAcquirente.nome}</p>
+                                    <div className="space-y-1 text-[#2e2e2e] font-cabin">
+                                        <p>{datiAcquirente.indirizzo}</p>
+                                        <p>{datiAcquirente.citta}</p>
+                                        <p className="font-semibold mt-3 text-[#34495e]">P. IVA {datiAcquirente.piva}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Condizioni - Griglia */}
+                            <div className="grid grid-cols-4 gap-0 border-b-2 border-[#34495e] text-sm bg-[#34495e] text-white font-cabin">
+                                <div className="p-3 border-r border-[#756f63] last:border-r-0">
+                                    <div className="text-[#aed6f1] text-xs uppercase font-bold mb-1">Imballaggio</div>
+                                    <div className="font-medium">{condizioni.imballaggio}</div>
+                                </div>
+                                <div className="p-3 border-r border-[#756f63] last:border-r-0">
+                                    <div className="text-[#aed6f1] text-xs uppercase font-bold mb-1">Consegna</div>
+                                    <div className="font-medium">{condizioni.consegna}</div>
+                                </div>
+                                <div className="p-3 border-r border-[#756f63] last:border-r-0">
+                                    <div className="text-[#aed6f1] text-xs uppercase font-bold mb-1">Trasporto</div>
+                                    <div className="font-medium">{condizioni.trasporto}</div>
+                                </div>
+                                <div className="p-3">
+                                    <div className="text-[#aed6f1] text-xs uppercase font-bold mb-1">Pagamento</div>
+                                    <div className="font-medium">{condizioni.pagamento}</div>
+                                </div>
+                            </div>
+
+                            {/* Tabella prodotti */}
+                            <div className="p-8 bg-white font-cabin">
+                                <table className="w-full text-sm border-collapse">
+                                <thead>
+                                    <tr className="border-b-2 border-[#34495e]">
+                                    <th className="py-3 text-center w-24 text-[#34495e] font-bold uppercase text-xs tracking-wider">Quantità</th>
+                                    <th className="py-3 text-left text-[#34495e] font-bold uppercase text-xs tracking-wider pl-4">Descrizione della merce</th>
+                                    <th className="py-3 text-center w-32 text-[#34495e] font-bold uppercase text-xs tracking-wider">Prezzo Unit.</th>
+                                    <th className="py-3 text-center w-24 text-[#34495e] font-bold uppercase text-xs tracking-wider">IVA %</th>
+                                    <th className="py-3 text-right w-36 text-[#34495e] font-bold uppercase text-xs tracking-wider">Importo</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="text-[#2e2e2e]">
+                                    {prodotti.map((prod, idx) => (
+                                    <tr key={prod.id} className={idx % 2 === 0 ? 'bg-white' : 'bg-[#f8fafc]'}>
+                                        <td className="py-3 border-b border-gray-200 text-center">{prod.quantita}</td>
+                                        <td className="py-3 border-b border-gray-200 pl-4 font-medium">{prod.descrizione}</td>
+                                        <td className="py-3 border-b border-gray-200 text-center">{prod.prezzoUnitario}</td>
+                                        <td className="py-3 border-b border-gray-200 text-center">{prod.aliquota}</td>
+                                        <td className="py-3 border-b border-gray-200 text-right font-medium">{prod.importo}</td>
+                                    </tr>
+                                    ))}
+                                    
+                                    {/* Spacer row */}
+                                    <tr><td colSpan="5" className="h-4"></td></tr>
+
+                                    {/* Calcoli */}
+                                    {/* Totale Merce */}
+                                    <tr>
+                                    <td colSpan="2" className="py-1 text-right pr-4 text-[#756f63]">Totale merce</td>
+                                    <td colSpan="2"></td>
+                                    <td className="py-1 text-right font-bold text-[#2e2e2e]">{calcoli.totaleMerci}</td>
+                                    </tr>
+
+                                    {/* Sconto */}
+                                    <tr>
+                                    <td colSpan="2" className="py-1 text-right pr-4 text-[#756f63] italic">
+                                        – sconto {calcoli.scontoPerc}%
+                                    </td>
+                                    <td colSpan="2"></td>
+                                    <td className="py-1 text-right text-[#c0392b]">{`-${calcoli.scontoImporto}`}</td>
+                                    </tr>
+
+                                    {/* Merce Scontata */}
+                                    <tr className="border-t border-dashed border-gray-300">
+                                    <td colSpan="2" className="py-2 text-right pr-4 font-medium text-[#2e2e2e]">Importo merce scontata</td>
+                                    <td colSpan="2"></td>
+                                    <td className="py-2 text-right font-medium">{calcoli.importeScontato}</td>
+                                    </tr>
+
+                                    {/* Trasporto */}
+                                    <tr>
+                                    <td colSpan="2" className="py-1 text-right pr-4 text-[#756f63]">+ Spese trasporto non doc.</td>
+                                    <td colSpan="2"></td>
+                                    <td className="py-1 text-right">{calcoli.trasportoNonDoc}</td>
+                                    </tr>
+
+                                    {/* Base Imponibile */}
+                                    <tr className="bg-[#f0f4f8] border-t border-b border-[#aed6f1]">
+                                    <td colSpan="2" className="py-2 text-right pr-4 font-bold text-[#34495e]">BASE IMPONIBILE</td>
+                                    <td colSpan="2"></td>
+                                    <td className="py-2 text-right font-bold text-[#34495e]">{calcoli.baseImponibile}</td>
+                                    </tr>
+
+                                    {/* IVA */}
+                                    <tr>
+                                    <td colSpan="2" className="py-1 text-right pr-4 text-[#756f63]">+ IVA 4%</td>
+                                    <td colSpan="2"></td>
+                                    <td className="py-1 text-right">{calcoli.iva}</td>
+                                    </tr>
+
+                                    {/* Totale Intermedio */}
+                                    <tr className="border-t border-gray-300">
+                                    <td colSpan="2" className="py-2 text-right pr-4 font-bold text-[#2e2e2e]">Totale</td>
+                                    <td colSpan="2"></td>
+                                    <td className="py-2 text-right font-bold">{calcoli.totale}</td>
+                                    </tr>
+
+                                    {/* Cauzione */}
+                                    <tr>
+                                    <td colSpan="2" className="py-1 text-right pr-4 text-[#756f63]">+ Cauzione imballaggi</td>
+                                    <td colSpan="2"></td>
+                                    <td className="py-1 text-right">{calcoli.cauzioneImballaggio}</td>
+                                    </tr>
+
+                                    {/* Interessi */}
+                                    <tr>
+                                    <td colSpan="2" className="py-2 text-right pr-4 text-xs text-[#756f63]">
+                                        + Interessi di dilazione ({calcoli.totale} × {calcoli.interessiTasso}% × {calcoli.interessiGiorni}gg / 36500)
+                                    </td>
+                                    <td colSpan="2"></td>
+                                    <td className="py-2 text-right">{calcoli.interessiImporto}</td>
+                                    </tr>
+
+                                    {/* Totale Finale */}
+                                    <tr className="bg-[#34495e] text-white">
+                                    <td colSpan="2" className="py-4 text-right pr-4 font-title font-bold text-xl uppercase tracking-widest">Totale Fattura</td>
+                                    <td colSpan="2"></td>
+                                    <td className="py-4 text-right font-bold text-2xl pr-2">{`€ ${calcoli.totaleFattura}`}</td>
+                                    </tr>
+                                </tbody>
+                                </table>
+                            </div>
+
+                            {/* Footer */}
+                            <div className="px-6 py-4 bg-[#f4f6f7] text-center text-xs border-t-2 border-[#34495e] text-[#756f63] font-cabin">
+                                <p className="font-bold mb-1">CONTRIBUTO AMBIENTALE CONAI ASSOLTO</p>
+                                <p>IMPOSTA DI BOLLO ASSOLTA AI SENSI DEL DM 17/10/2014</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<FatturaEditor />);
+    </script>
+</body>
+</html>
